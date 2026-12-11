@@ -7,6 +7,11 @@ import Ustawienia from "./pages/Ustawienia";
 import WidokKsiazki from "./pages/WidokKsiazki";
 import Edytuj from "./pages/Edytuj";
 import Wykresy from "./pages/Wykresy";
+import Oaplikacji from "./pages/Ustawienia/Oaplikacji";
+import Gatunki from "./pages/Ustawienia/Gatunki";
+import Tagi from "./pages/Ustawienia/Tagi";
+import Jezyki from "./pages/Ustawienia/Jezyki";
+import WyzwanieRoczne from "./pages/Ustawienia/WyzwanieRoczne";
 
 export default function App () {
   return (
@@ -15,7 +20,13 @@ export default function App () {
         <Routes>
           <Route path="/" element={<Glowna/>} />
           <Route path="/dodaj" element={<Dodaj/>} />
-          <Route path="/ustawienia" element={<Ustawienia/>} />
+          <Route path="/ustawienia" element={<Ustawienia />}>
+            <Route index element={<Oaplikacji />} />
+            <Route path="gatunki" element={<Gatunki />} />
+            <Route path="tagi" element={<Tagi />} />
+            <Route path="jezyki" element={<Jezyki />} />
+            <Route path="wyzwanie-roczne" element={<WyzwanieRoczne />} />
+          </Route>
           <Route path="/ksiazka/:id" element={<WidokKsiazki/>} />
           <Route path="/ksiazka/:id/edytuj" element={<Edytuj/>} />
           <Route path="/wykresy" element={<Wykresy/>} />

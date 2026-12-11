@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 
 import { bazaDanych, inicjalizujBazeDanych } from "../db/polaczenie";
 import { ksiazki } from "../db/schemat";
+import { odczytajCelRoczny } from "../scripts/celRoczny";
 
 type Ksiazka = typeof ksiazki.$inferSelect;
 
@@ -13,6 +14,9 @@ export default function Glowna() {
   const [ksiazkiZBazy, setKsiazkiZBazy] = useState<Ksiazka[]>([]);
   const [ladowanie, setLadowanie] = useState(true);
   const [blad, setBlad] = useState<string | null>(null);
+  const [celRoczny, setCelRoczny] = useState<number | null>(null);
+  const [bladCeluRocznego, setBladCeluRocznego] = useState<string | null>(null);
+  const rok = new Date().getFullYear();
 
   useEffect(() => {
     async function zaladujKsiazki() {
@@ -31,7 +35,23 @@ export default function Glowna() {
     void zaladujKsiazki();
   }, []);
 
+  useEffect(() => {
+    try {
+      setCelRoczny(odczytajCelRoczny(rok));
+    } catch (bladOdczytu) {
+      console.error("Błąd podczas odczytywania celu rocznego:", bladOdczytu);
+      setBladCeluRocznego("Nie udało się odczytać celu rocznego.");
+    }
+  }, [rok]);
+
   const iloscKsiazek = ksiazkiZBazy.length;
+  const przeczytaneWtymRoku = ksiazkiZBazy.filter((ksiazka) =>
+    ksiazka.przeczytano.startsWith(`${rok}-`),
+  ).length;
+  const postepWyzwania =
+    celRoczny === null
+      ? 0
+      : Math.min(Math.round((przeczytaneWtymRoku / celRoczny) * 100), 100);
   const sumaStron = ksiazkiZBazy.reduce(
     (suma, ksiazka) => suma + (ksiazka.strony ?? 0),
     0,
@@ -91,6 +111,53 @@ export default function Glowna() {
           </span>
         </div>
       </div>
+
+      <section className="mb-6 overflow-hidden rounded-xl border border-primary-100 bg-white shadow-sm">
+        <div className="flex items-center justify-between border-b border-primary-100 bg-primary-50/70 px-6 py-4">
+          <h2 className="text-xl font-bold text-primary-900">
+            Wyzwanie czytelnicze {rok}
+          </h2>
+          {celRoczny !== null && (
+            <span className="text-sm font-medium text-slate-600">
+              {przeczytaneWtymRoku} z {celRoczny} książek · {postepWyzwania}%
+            </span>
+          )}
+        </div>
+
+        <div className="p-6">
+          <div
+            aria-label={
+              celRoczny === null
+                ? "Brak ustawionego celu rocznego"
+                : `Postęp wyzwania: ${postepWyzwania}%`
+            }
+            className="h-3 overflow-hidden rounded-full bg-primary-100"
+            role="progressbar"
+            aria-valuemax={100}
+            aria-valuemin={0}
+            aria-valuenow={postepWyzwania}
+          >
+            <div
+              className="h-full rounded-full bg-primary-600 transition-all"
+              style={{ width: `${postepWyzwania}%` }}
+            />
+          </div>
+          {bladCeluRocznego ? (
+            <p aria-live="polite" className="mt-2 text-sm text-red-600">
+              {bladCeluRocznego}
+            </p>
+          ) : celRoczny === null ? (
+            <p className="mt-2 text-sm text-slate-600">
+              <Link
+                className="font-medium text-primary-700 hover:underline"
+                to="/ustawienia/wyzwanie-roczne"
+              >
+                Ustaw liczbę książek do przeczytania w tym roku.
+              </Link>
+            </p>
+          ) : null}
+        </div>
+      </section>
 
       <div className="mt-10 bg-white rounded-xl border border-primary-100 shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-primary-100 flex items-center justify-between bg-primary-50/70">
