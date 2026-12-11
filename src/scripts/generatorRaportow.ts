@@ -11,10 +11,9 @@ function poczekajNaRenderowanie(): Promise<void> {
   });
 }
 
-export async function wygenerujRaportPdf(
+export async function wygenerujPdf(
   komponentSzablonu: ReactNode,
-  nazwaPliku: string,
-): Promise<void> {
+): Promise<Uint8Array> {
   const kontener = document.createElement("div");
   Object.assign(kontener.style, {
     position: "fixed",
@@ -71,6 +70,39 @@ export async function wygenerujRaportPdf(
       })
       .filter(({ gora, dol }) => dol > 0 && gora < canvas.height)
       .sort((a, b) => a.dol - b.dol);
+    const graniceNotatek = Array.from(
+      element.querySelectorAll("[data-raport-notatki]"),
+    ).flatMap((sekcja) => {
+      const granicaGory =
+        (sekcja.getBoundingClientRect().top -
+          element.getBoundingClientRect().top) *
+        skalaCanvas;
+      const granicaDolu =
+        (sekcja.getBoundingClientRect().bottom -
+          element.getBoundingClientRect().top) *
+        skalaCanvas;
+      const trescNotatek = sekcja.querySelector(
+        "[data-raport-tresc-notatek]",
+      );
+
+      if (!trescNotatek) return [granicaGory, granicaDolu];
+
+      const zakresNotatek = document.createRange();
+      zakresNotatek.selectNodeContents(trescNotatek);
+      const graniceLinii = Array.from(zakresNotatek.getClientRects()).map(
+        (prostokat) =>
+          (prostokat.bottom - element.getBoundingClientRect().top) *
+          skalaCanvas,
+      );
+
+      return [granicaGory, ...graniceLinii, granicaDolu];
+    });
+    const bezpieczneGranice = [
+      ...wierszeRaportu.flatMap(({ gora, dol }) => [gora, dol]),
+      ...graniceNotatek,
+    ]
+      .filter((granica) => granica > 0 && granica < canvas.height)
+      .sort((a, b) => a - b);
 
     let poczatekStronyPx = 0;
     let numerStrony = 0;
@@ -81,19 +113,19 @@ export async function wygenerujRaportPdf(
       const docelowaGranicaPx = ostatniaStrona
         ? canvas.height
         : poczatekStronyPx + wysokoscStronyPx;
-      const ostatniaGranicaWiersza = wierszeRaportu
+      const ostatniaBezpiecznaGranica = bezpieczneGranice
         .filter(
-          ({ dol }) =>
-            dol > poczatekStronyPx + 1 && dol <= docelowaGranicaPx,
+          (granica) =>
+            granica > poczatekStronyPx + 1 && granica <= docelowaGranicaPx,
         )
-        .pop()?.dol;
-      const poczatekKolejnegoWiersza = wierszeRaportu.find(
-        ({ gora }) => gora > poczatekStronyPx + 1,
-      )?.gora;
+        .pop();
+      const pierwszaBezpiecznaGranica = bezpieczneGranice.find(
+        (granica) => granica > poczatekStronyPx + 1,
+      );
       const koniecStronyPx = ostatniaStrona
         ? canvas.height
-        : ostatniaGranicaWiersza ??
-          poczatekKolejnegoWiersza ??
+        : ostatniaBezpiecznaGranica ??
+          pierwszaBezpiecznaGranica ??
           docelowaGranicaPx;
       const wysokoscFragmentuPx = koniecStronyPx - poczatekStronyPx;
       if (wysokoscFragmentuPx <= 0) {
@@ -139,12 +171,17 @@ export async function wygenerujRaportPdf(
       numerStrony += 1;
     }
 
-    await zapiszRaportPdf(
-      nazwaPliku,
-      new Uint8Array(dokumentPdf.output("arraybuffer")),
-    );
+    return new Uint8Array(dokumentPdf.output("arraybuffer"));
   } finally {
     korzen.unmount();
     kontener.remove();
   }
+}
+
+export async function wygenerujRaportPdf(
+  komponentSzablonu: ReactNode,
+  nazwaPliku: string,
+): Promise<void> {
+  const zawartosc = await wygenerujPdf(komponentSzablonu);
+  await zapiszRaportPdf(nazwaPliku, zawartosc);
 }

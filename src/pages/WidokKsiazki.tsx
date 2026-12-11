@@ -12,6 +12,7 @@ import {
   ksiazkiTagi,
   tagi,
 } from "../db/schemat";
+import { wygenerujKarteKsiazki } from "../scripts/generatorKartyKsiazki";
 
 type Ksiazka = typeof ksiazki.$inferSelect;
 
@@ -52,6 +53,8 @@ export default function WidokKsiazki() {
   const [blad, setBlad] = useState<string | null>(null);
   const [pokazPotwierdzenie, setPokazPotwierdzenie] = useState(false);
   const [usuwanie, setUsuwanie] = useState(false);
+  const [generowanieKarty, setGenerowanieKarty] = useState(false);
+  const [komunikatKarty, setKomunikatKarty] = useState<string | null>(null);
 
   async function usunKsiazke() {
     if (!ksiazka) return;
@@ -71,6 +74,30 @@ export default function WidokKsiazki() {
       setBlad("Nie udało się usunąć książki. Spróbuj ponownie.");
       setUsuwanie(false);
       setPokazPotwierdzenie(false);
+    }
+  }
+
+  async function pobierzKarteKsiazki() {
+    if (!ksiazka) return;
+
+    setGenerowanieKarty(true);
+    setKomunikatKarty(null);
+    try {
+      const nazwaPliku = await wygenerujKarteKsiazki(
+        ksiazka,
+        listaGatunkow,
+        listaTagow,
+      );
+      setKomunikatKarty(
+        `Zapisano plik „${nazwaPliku}” w folderze Pobrane.`,
+      );
+    } catch (bladGenerowania) {
+      console.error("Błąd podczas generowania karty książki:", bladGenerowania);
+      setKomunikatKarty(
+        "Nie udało się wygenerować karty książki. Spróbuj ponownie.",
+      );
+    } finally {
+      setGenerowanieKarty(false);
     }
   }
 
@@ -124,6 +151,12 @@ export default function WidokKsiazki() {
       aktywny = false;
     };
   }, [id]);
+
+  useEffect(() => {
+    if (!komunikatKarty) return;
+    const uchwyt = window.setTimeout(() => setKomunikatKarty(null), 5000);
+    return () => window.clearTimeout(uchwyt);
+  }, [komunikatKarty]);
 
   if (ladowanie) {
     return (
@@ -238,8 +271,17 @@ export default function WidokKsiazki() {
           </div>
         </section>
 
-        <div className="mt-8 flex justify-between border-t border-slate-200 pt-6">
-          <div className="flex items-center gap-3">
+        {komunikatKarty && (
+          <p
+            aria-live="polite"
+            className="mt-6 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700"
+          >
+            {komunikatKarty}
+          </p>
+        )}
+
+        <div className="mt-8 flex flex-wrap justify-between gap-3 border-t border-slate-200 pt-6">
+          <div className="flex flex-wrap items-center gap-3">
             <Link to={`/ksiazka/${id}/edytuj`}
               className="px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-lg shadow-sm transition-colors text-sm"
             >
@@ -251,6 +293,14 @@ export default function WidokKsiazki() {
               className="rounded-lg border border-red-200 bg-red-50 px-5 py-2.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-100"
             >
               Usuń
+            </button>
+            <button
+              type="button"
+              disabled={generowanieKarty}
+              onClick={() => void pobierzKarteKsiazki()}
+              className="rounded-lg border border-primary-200 bg-primary-50 px-5 py-2.5 text-sm font-medium text-primary-800 transition-colors hover:bg-primary-100 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {generowanieKarty ? "Generowanie..." : "Pobierz kartę PDF"}
             </button>
           </div>
           <Link
