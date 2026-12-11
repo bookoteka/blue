@@ -51,7 +51,8 @@ export default function Glowna() {
   const postepWyzwania =
     celRoczny === null
       ? 0
-      : Math.min(Math.round((przeczytaneWtymRoku / celRoczny) * 100), 100);
+      : Math.round((przeczytaneWtymRoku / celRoczny) * 100);
+  const wypelnieniePaskaWyzwania = Math.min(postepWyzwania, 100);
   const sumaStron = ksiazkiZBazy.reduce(
     (suma, ksiazka) => suma + (ksiazka.strony ?? 0),
     0,
@@ -135,11 +136,11 @@ export default function Glowna() {
             role="progressbar"
             aria-valuemax={100}
             aria-valuemin={0}
-            aria-valuenow={postepWyzwania}
+            aria-valuenow={wypelnieniePaskaWyzwania}
           >
             <div
               className="h-full rounded-full bg-primary-600 transition-all"
-              style={{ width: `${postepWyzwania}%` }}
+              style={{ width: `${wypelnieniePaskaWyzwania}%` }}
             />
           </div>
           {bladCeluRocznego ? (
@@ -260,6 +261,13 @@ function ModalMenu({ otwarte, onClose }: ModalMenuProps) {
             className="w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-primary-50 transition-colors cursor-pointer"
           >
             Wykresy
+          </Link>
+          <Link
+            to='/raporty'
+            onClick={onClose}
+            className="w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-primary-50 transition-colors cursor-pointer"
+          >
+            Raporty
           </Link>
           <Link
             to='/ustawienia'

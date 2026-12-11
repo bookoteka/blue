@@ -12,6 +12,8 @@ import Gatunki from "./pages/Ustawienia/Gatunki";
 import Tagi from "./pages/Ustawienia/Tagi";
 import Jezyki from "./pages/Ustawienia/Jezyki";
 import WyzwanieRoczne from "./pages/Ustawienia/WyzwanieRoczne";
+import Raporty from "./pages/Raporty";
+import WidokRaportu from "./pages/WidokRaportu";
 
 export default function App () {
   return (
@@ -30,6 +32,8 @@ export default function App () {
           <Route path="/ksiazka/:id" element={<WidokKsiazki/>} />
           <Route path="/ksiazka/:id/edytuj" element={<Edytuj/>} />
           <Route path="/wykresy" element={<Wykresy/>} />
+          <Route path="/raporty" element={<Raporty />} />
+          <Route path="/raporty/:nazwaPliku" element={<WidokRaportu />} />
         </Routes>
       </div>
     </MemoryRouter>
