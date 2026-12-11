@@ -12,6 +12,7 @@ const podstronyUstawien = [
     nazwa: "Wyzwanie roczne",
     dokladna: false,
   },
+  { sciezka: "/ustawienia/wyglad", nazwa: "Wygląd", dokladna: false },
 ];
 
 export default function Ustawienia() {

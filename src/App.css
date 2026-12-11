@@ -2,16 +2,21 @@
 @import "tailwindcss";
 
 @theme {
-    --color-primary-50: #eef2ff;
-    --color-primary-100: #e0e7ff;
-    --color-primary-200: #c7d2fe;
-    --color-primary-300: #a5b4fc;
-    --color-primary-400: #818cf8;
-    --color-primary-500: #6366f1;
-    --color-primary-600: #4f46e5;
-    --color-primary-700: #4338ca;
-    --color-primary-800: #3730a3;
-    --color-primary-900: #312e81;
+    --color-primary-50: var(--p-kolor-50, hsl(var(--p-odcien) 100% 97%));
+    --color-primary-100: var(--p-kolor-100, hsl(var(--p-odcien) 95% 93%));
+    --color-primary-200: var(--p-kolor-200, hsl(var(--p-odcien) 90% 84%));
+    --color-primary-300: var(--p-kolor-300, hsl(var(--p-odcien) 85% 72%));
+    --color-primary-400: var(--p-kolor-400, hsl(var(--p-odcien) 80% 60%));
+    --color-primary-500: var(--p-kolor-500, hsl(var(--p-odcien) 75% 50%));
+    --color-primary-600: var(--p-kolor-600, hsl(var(--p-odcien) 75% 42%));
+    --color-primary-700: var(--p-kolor-700, hsl(var(--p-odcien) 70% 34%));
+    --color-primary-800: var(--p-kolor-800, hsl(var(--p-odcien) 65% 26%));
+    --color-primary-900: var(--p-kolor-900, hsl(var(--p-odcien) 60% 20%));
+    --color-primary-950: var(--p-kolor-950, hsl(var(--p-odcien) 65% 12%));
+}
+
+:root {
+    --p-odcien: 239;
 }
 
 * {

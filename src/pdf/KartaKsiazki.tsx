@@ -92,7 +92,7 @@ export default function KartaKsiazki({
         <SekcjaPigułek
           tytul="Gatunki"
           elementy={gatunki}
-          klasaPigułki="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-sm font-medium text-primary-900"
+          klasaPigułki="rounded-lg border border-primary-200 bg-primary-50 px-3 py-1.5 text-sm font-medium text-primary-900"
           pustyKomunikat="Brak przypisanych gatunków"
         />
         <SekcjaPigułek

@@ -10,16 +10,8 @@ import {
   ksiazkiTagi,
   tagi,
 } from "../db/schemat";
-
-const koloryPrimary = [
-  "#a5b4fc",
-  "#818cf8",
-  "#6366f1",
-  "#4f46e5",
-  "#4338ca",
-  "#3730a3",
-  "#312e81",
-];
+import { odczytajZapisanaPalete } from "../scripts/kolory";
+import type { PaletaKoloru } from "../types/kolory";
 
 type DaneKsiazki = {
   format: string | null;
@@ -37,6 +29,7 @@ type Statystyka = {
 };
 
 export default function Wykresy() {
+  const koloryWykresu = odczytajZapisanaPalete().koloryWykresu;
   const [ksiazkiZBazy, setKsiazkiZBazy] = useState<DaneKsiazki[]>([]);
   const [relacjeGatunkow, setRelacjeGatunkow] = useState<DaneRelacji[]>([]);
   const [relacjeTagow, setRelacjeTagow] = useState<DaneRelacji[]>([]);
@@ -143,13 +136,13 @@ export default function Wykresy() {
         ) : (
           <div className="grid gap-6 lg:grid-cols-2">
             <SekcjaWykresu tytul="Formaty książek">
-              <WykresKolowy dane={formaty} />
+              <WykresKolowy dane={formaty} kolory={koloryWykresu} />
             </SekcjaWykresu>
             <SekcjaWykresu tytul="Oceny">
-              <WykresSlupkowyPionowy dane={oceny} />
+              <WykresSlupkowyPionowy dane={oceny} kolory={koloryWykresu} />
             </SekcjaWykresu>
             <SekcjaWykresu tytul="Najczęstsze gatunki">
-              <WykresPoziomy dane={gatunkiStatystyki} />
+              <WykresPoziomy dane={gatunkiStatystyki} kolory={koloryWykresu} />
             </SekcjaWykresu>
             <SekcjaWykresu tytul="Tagi">
               {tagiStatystyki.length === 0 ? (
@@ -203,13 +196,19 @@ function SekcjaWykresu({ tytul, children }: { tytul: string; children: ReactNode
   );
 }
 
-function WykresKolowy({ dane }: { dane: Statystyka[] }) {
+function WykresKolowy({
+  dane,
+  kolory,
+}: {
+  dane: Statystyka[];
+  kolory: PaletaKoloru["koloryWykresu"];
+}) {
   const suma = dane.reduce((wynik, { liczba }) => wynik + liczba, 0);
   let poczatek = 0;
   const gradient = dane
     .map(({ liczba }, indeks) => {
       const koniec = poczatek + (liczba / suma) * 100;
-      const fragment = `${koloryPrimary[indeks % koloryPrimary.length]} ${poczatek}% ${koniec}%`;
+      const fragment = `${kolory[indeks % kolory.length]} ${poczatek}% ${koniec}%`;
       poczatek = koniec;
       return fragment;
     })
@@ -221,7 +220,7 @@ function WykresKolowy({ dane }: { dane: Statystyka[] }) {
       <ul className="w-full space-y-3">
         {dane.map(({ nazwa, liczba }, indeks) => (
           <li className="flex items-center justify-between gap-4 text-sm" key={nazwa}>
-            <span className="flex items-center gap-2 text-slate-600"><i className="h-3 w-3 rounded-full" style={{ backgroundColor: koloryPrimary[indeks % koloryPrimary.length] }} />{nazwa}</span>
+            <span className="flex items-center gap-2 text-slate-600"><i className="h-3 w-3 rounded-full" style={{ backgroundColor: kolory[indeks % kolory.length] }} />{nazwa}</span>
             <strong className="text-primary-800">{liczba}</strong>
           </li>
         ))}
@@ -230,7 +229,13 @@ function WykresKolowy({ dane }: { dane: Statystyka[] }) {
   );
 }
 
-function WykresSlupkowyPionowy({ dane }: { dane: Statystyka[] }) {
+function WykresSlupkowyPionowy({
+  dane,
+  kolory,
+}: {
+  dane: Statystyka[];
+  kolory: PaletaKoloru["koloryWykresu"];
+}) {
   const maksimum = Math.max(...dane.map(({ liczba }) => liczba), 1);
   return (
     <div className="flex h-56 items-end gap-2 border-b border-primary-200 px-2 sm:gap-4">
@@ -242,7 +247,7 @@ function WykresSlupkowyPionowy({ dane }: { dane: Statystyka[] }) {
             className="w-full max-w-12 rounded-t-lg transition-all"
             role="img"
             style={{
-              backgroundColor: koloryPrimary[indeks % koloryPrimary.length],
+              backgroundColor: kolory[indeks % kolory.length],
               height: `${(liczba / maksimum) * 75}%`,
               minHeight: "0.5rem",
             }}
@@ -254,14 +259,20 @@ function WykresSlupkowyPionowy({ dane }: { dane: Statystyka[] }) {
   );
 }
 
-function WykresPoziomy({ dane }: { dane: Statystyka[] }) {
+function WykresPoziomy({
+  dane,
+  kolory,
+}: {
+  dane: Statystyka[];
+  kolory: PaletaKoloru["koloryWykresu"];
+}) {
   const maksimum = Math.max(...dane.map(({ liczba }) => liczba), 1);
   return (
     <div className="space-y-3">
       {dane.map(({ nazwa, liczba }, indeks) => (
         <div key={nazwa}>
           <div className="mb-1 flex justify-between text-sm"><span className="text-slate-600">{nazwa}</span><strong className="text-primary-800">{liczba}</strong></div>
-          <div className="h-3 overflow-hidden rounded-full bg-primary-50"><div className="h-full rounded-full" style={{ width: `${(liczba / maksimum) * 100}%`, backgroundColor: koloryPrimary[indeks % koloryPrimary.length] }} /></div>
+          <div className="h-3 overflow-hidden rounded-full bg-primary-50"><div className="h-full rounded-full" style={{ width: `${(liczba / maksimum) * 100}%`, backgroundColor: kolory[indeks % kolory.length] }} /></div>
         </div>
       ))}
     </div>
