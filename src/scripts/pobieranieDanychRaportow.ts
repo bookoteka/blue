@@ -1,18 +1,25 @@
-import { eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 
 import { bazaDanych, inicjalizujBazeDanych } from "../db/polaczenie";
 import {
   gatunki,
+  fanfiki,
+  fanfikiTagi,
   ksiazki,
   ksiazkiGatunki,
   ksiazkiTagi,
   tagi,
 } from "../db/schemat";
 import { odczytajCelRoczny } from "./celRoczny";
+import {
+  filtrujFanfikiWedlugOkresu,
+  odczytajUstawieniaAO3,
+} from "./ao3";
 import type {
   DaneRaportuMiesiac,
   DaneRaportuRok,
   DaneRaportuWspolne,
+  FanfikRaportu,
   FormatKsiazki,
   KsiazkaRaportu,
   OcenaKsiazki,
@@ -80,7 +87,6 @@ function jestOcena(ocena: number | null): ocena is OcenaKsiazki {
 }
 
 async function pobierzKsiazki(): Promise<RekordKsiazki[]> {
-  await inicjalizujBazeDanych();
   const [wynikiKsiazek, wynikiGatunkow, wynikiTagow] = await Promise.all([
     bazaDanych
       .select({
@@ -131,9 +137,40 @@ async function pobierzKsiazki(): Promise<RekordKsiazki[]> {
   }));
 }
 
+async function pobierzFanfiki(): Promise<FanfikRaportu[]> {
+  const [wynikiFanfikow, wynikiTagow] = await Promise.all([
+    bazaDanych.select().from(fanfiki).orderBy(asc(fanfiki.id)),
+    bazaDanych
+      .select({ fanfikId: fanfikiTagi.fanfikId, nazwa: tagi.nazwa })
+      .from(fanfikiTagi)
+      .innerJoin(tagi, eq(fanfikiTagi.tagId, tagi.id)),
+  ]);
+  const tagiFanfikow = new Map<number, string[]>();
+  for (const relacja of wynikiTagow) {
+    const tagi = tagiFanfikow.get(relacja.fanfikId) ?? [];
+    tagi.push(relacja.nazwa);
+    tagiFanfikow.set(relacja.fanfikId, tagi);
+  }
+
+  return wynikiFanfikow.map((fanfik, indeks) => ({
+    lp: indeks + 1,
+    tytul: fanfik.tytul,
+    autor: fanfik.autor,
+    liczbaSlow: fanfik.liczbaSlow,
+    strony: fanfik.strony,
+    miesiac: fanfik.miesiac,
+    rok: fanfik.rok,
+    fandom: fanfik.fandom,
+    poziomPikantnosci: fanfik.poziomPikantnosci,
+    tagi: tagiFanfikow.get(fanfik.id) ?? [],
+  }));
+}
+
 function przygotujRaportWspolny(
   ksiazkiRaportu: RekordKsiazki[],
   ksiazkiRoczne: RekordKsiazki[],
+  fanfikiRaportu: FanfikRaportu[],
+  pokazywacFanfiki: boolean,
   rok: number,
 ): DaneRaportuWspolne {
   const formaty: Record<FormatKsiazki, number> = {
@@ -192,10 +229,16 @@ function przygotujRaportWspolny(
 
   const cel = odczytajCelRoczny(rok);
   const przeczytaneKsiazkiRoczne = ksiazkiRoczne.length;
+  const widoczneFanfiki = pokazywacFanfiki ? fanfikiRaportu : [];
 
   return {
+    przeczytanePozycje: ksiazki.length + widoczneFanfiki.length,
     przeczytaneKsiazki: ksiazki.length,
-    przeczytaneStrony,
+    przeczytaneStrony:
+      przeczytaneStrony +
+      widoczneFanfiki.reduce((suma, fanfik) => suma + fanfik.strony, 0),
+    pokazywacFanfiki,
+    fanfiki: widoczneFanfiki,
     formaty,
     oceny,
     gatunki: [...zliczenieGatunkow.entries()]
@@ -235,16 +278,34 @@ export async function pobierzDaneMiesiac(
     throw new Error("Wybrany miesiąc raportu jest nieprawidłowy.");
   }
 
-  const wszystkieKsiazki = posortujKsiazki(await pobierzKsiazki());
+  await inicjalizujBazeDanych();
+  const [wynikiKsiazek, fanfikiRaportu] = await Promise.all([
+    pobierzKsiazki(),
+    pobierzFanfiki(),
+  ]);
+  const wszystkieKsiazki = posortujKsiazki(wynikiKsiazek);
+  const { pokazywacFanfiki } = odczytajUstawieniaAO3();
   const ksiazkiRoczne = wszystkieKsiazki.filter(
     (ksiazka) => odczytajRokIMiesiac(ksiazka.przeczytano)?.rok === rok,
   );
   const ksiazkiMiesieczne = ksiazkiRoczne.filter(
     (ksiazka) => odczytajRokIMiesiac(ksiazka.przeczytano)?.miesiac === miesiac,
   );
+  const fanfikiMiesieczne = filtrujFanfikiWedlugOkresu(
+    fanfikiRaportu,
+    rok,
+    miesiac,
+  )
+    .map((fanfik, indeks) => ({ ...fanfik, lp: indeks + 1 }));
 
   return {
-    ...przygotujRaportWspolny(ksiazkiMiesieczne, ksiazkiRoczne, rok),
+    ...przygotujRaportWspolny(
+      ksiazkiMiesieczne,
+      ksiazkiRoczne,
+      fanfikiMiesieczne,
+      pokazywacFanfiki,
+      rok,
+    ),
     naglowek: `${NAZWY_MIESIACY[miesiac - 1]} ${rok}`,
     rok,
     miesiac,
@@ -256,12 +317,26 @@ export async function pobierzDaneRok(rok: number): Promise<DaneRaportuRok> {
     throw new Error("Wybrany rok raportu jest nieprawidłowy.");
   }
 
-  const ksiazkiRoczne = posortujKsiazki(await pobierzKsiazki()).filter(
+  await inicjalizujBazeDanych();
+  const [wynikiKsiazek, fanfikiRaportu] = await Promise.all([
+    pobierzKsiazki(),
+    pobierzFanfiki(),
+  ]);
+  const ksiazkiRoczne = posortujKsiazki(wynikiKsiazek).filter(
     (ksiazka) => odczytajRokIMiesiac(ksiazka.przeczytano)?.rok === rok,
   );
+  const fanfikiRoczne = filtrujFanfikiWedlugOkresu(fanfikiRaportu, rok)
+    .map((fanfik, indeks) => ({ ...fanfik, lp: indeks + 1 }));
+  const { pokazywacFanfiki } = odczytajUstawieniaAO3();
 
   return {
-    ...przygotujRaportWspolny(ksiazkiRoczne, ksiazkiRoczne, rok),
+    ...przygotujRaportWspolny(
+      ksiazkiRoczne,
+      ksiazkiRoczne,
+      fanfikiRoczne,
+      pokazywacFanfiki,
+      rok,
+    ),
     naglowek: `Rok ${rok}`,
     rok,
   };

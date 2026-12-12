@@ -1,4 +1,11 @@
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import {
+  integer,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core";
+
+export type PoziomPikantnosciFanfika = "brak" | "fluff" | "spicy";
 
 export const ksiazki = sqliteTable("ksiazki", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -51,6 +58,40 @@ export const ksiazkiTagi = sqliteTable("ksiazki_tagi", {
     .references(() => tagi.id, { onDelete: "cascade" }),
 });
 
+export const fanfiki = sqliteTable("fanfiki", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  tytul: text("tytul").notNull(),
+  autor: text("autor").notNull(),
+  liczbaSlow: integer("liczba_slow").notNull(),
+  ocena: integer("ocena").notNull(),
+  fandom: text("fandom").notNull(),
+  poziomPikantnosci: text("poziom_pikantnosci")
+    .$type<PoziomPikantnosciFanfika>()
+    .notNull(),
+  miesiac: integer("miesiac").notNull(),
+  rok: integer("rok").notNull(),
+  link: text("link").notNull(),
+  strony: integer("strony").notNull(),
+});
+
+export const fanfikiTagi = sqliteTable(
+  "fanfiki_tagi",
+  {
+    fanfikId: integer("fanfik_id")
+      .notNull()
+      .references(() => fanfiki.id, { onDelete: "cascade" }),
+    tagId: integer("tag_id")
+      .notNull()
+      .references(() => tagi.id, { onDelete: "cascade" }),
+  },
+  (tabela) => ({
+    unikalnePrzypisanie: uniqueIndex("fanfiki_tagi_unikalne").on(
+      tabela.fanfikId,
+      tabela.tagId,
+    ),
+  }),
+);
+
 export const schematBazyDanych = {
   ksiazki,
   gatunki,
@@ -58,4 +99,6 @@ export const schematBazyDanych = {
   tagi,
   jezyki,
   ksiazkiTagi,
+  fanfiki,
+  fanfikiTagi,
 };

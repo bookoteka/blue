@@ -15,7 +15,7 @@ export default function SekcjaKsiazek({
   return (
     <section className="mb-5">
       <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-900">
-        Lista przeczytanych książek
+        Lista przeczytanych książek ({ksiazki.length})
       </h2>
       <div className="rounded-xl border border-slate-200 bg-white px-4">
         {ksiazki.length > 0 ? (

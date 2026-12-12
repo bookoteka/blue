@@ -76,6 +76,53 @@ export async function przeprowadzMigracje(baza: Database): Promise<void> {
     )
   `);
 
+  await baza.execute(`
+    CREATE TABLE IF NOT EXISTS fanfiki (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      tytul TEXT NOT NULL,
+      autor TEXT NOT NULL,
+      liczba_slow INTEGER NOT NULL CHECK (liczba_slow > 0),
+      ocena INTEGER NOT NULL CHECK (ocena BETWEEN 1 AND 10),
+      fandom TEXT NOT NULL,
+      poziom_pikantnosci TEXT NOT NULL
+        CHECK (poziom_pikantnosci IN ('brak', 'fluff', 'spicy')),
+      miesiac INTEGER NOT NULL CHECK (miesiac BETWEEN 1 AND 12),
+      rok INTEGER NOT NULL CHECK (rok BETWEEN 1 AND 9999),
+      link TEXT NOT NULL,
+      strony INTEGER NOT NULL CHECK (strony >= 0)
+    )
+  `);
+
+  const kolumnyFanfikow = await baza.select<{ name: string }[]>(
+    "PRAGMA table_info(fanfiki)",
+  );
+  const teraz = new Date();
+  const biezacyMiesiac = teraz.getMonth() + 1;
+  const biezacyRok = teraz.getFullYear();
+
+  if (!kolumnyFanfikow.some(({ name }) => name === "miesiac")) {
+    await baza.execute(
+      `ALTER TABLE fanfiki ADD COLUMN miesiac INTEGER NOT NULL DEFAULT ${biezacyMiesiac} CHECK (miesiac BETWEEN 1 AND 12)`,
+    );
+  }
+  if (!kolumnyFanfikow.some(({ name }) => name === "rok")) {
+    await baza.execute(
+      `ALTER TABLE fanfiki ADD COLUMN rok INTEGER NOT NULL DEFAULT ${biezacyRok} CHECK (rok BETWEEN 1 AND 9999)`,
+    );
+  }
+
+  await baza.execute(`
+    CREATE TABLE IF NOT EXISTS fanfiki_tagi (
+      fanfik_id INTEGER NOT NULL,
+      tag_id INTEGER NOT NULL,
+      FOREIGN KEY (fanfik_id)
+        REFERENCES fanfiki(id) ON DELETE CASCADE,
+      FOREIGN KEY (tag_id)
+        REFERENCES tagi(id) ON DELETE CASCADE,
+      UNIQUE (fanfik_id, tag_id)
+    )
+  `);
+
   const wynik = await baza.select<{ liczba: number }[]>(
     "SELECT COUNT(*) AS liczba FROM gatunki",
   );

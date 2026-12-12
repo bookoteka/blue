@@ -1,6 +1,7 @@
 import type { DaneRaportuMiesiac } from "../types/typyRaportow";
 import PasekWyzwania from "./PasekWyzwania";
 import SekcjaGatunkow from "./SekcjaGatunkow";
+import SekcjaFanfikow from "./SekcjaFanfikow";
 import SekcjaKsiazek from "./SekcjaKsiazek";
 import SekcjaTagow from "./SekcjaTagow";
 
@@ -33,10 +34,10 @@ export default function SzablonRaportMiesiac({
       <section className="mb-5 grid grid-cols-2 gap-4">
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center">
           <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Przeczytane książki
+            Przeczytane pozycje
           </span>
           <span className="text-3xl font-extrabold text-primary-600">
-            {dane.przeczytaneKsiazki}
+            {dane.przeczytanePozycje}
           </span>
         </div>
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center">
@@ -90,6 +91,9 @@ export default function SzablonRaportMiesiac({
         pokazMiesiac={false}
         pustyKomunikat="Brak przeczytanych książek w tym miesiącu."
       />
+      {dane.pokazywacFanfiki && (
+        <SekcjaFanfikow fanfiki={dane.fanfiki} pokazMiesiac={false} />
+      )}
     </div>
   );
 }

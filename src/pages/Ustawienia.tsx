@@ -6,6 +6,7 @@ const podstronyUstawien = [
   { sciezka: "/ustawienia", nazwa: "O aplikacji", dokladna: true },
   { sciezka: "/ustawienia/gatunki", nazwa: "Gatunki", dokladna: false },
   { sciezka: "/ustawienia/tagi", nazwa: "Tagi", dokladna: false },
+  { sciezka: "/ustawienia/fanfiki", nazwa: "Fanfiki", dokladna: false },
   { sciezka: "/ustawienia/jezyki", nazwa: "Języki", dokladna: false },
   {
     sciezka: "/ustawienia/wyzwanie-roczne",

@@ -3,7 +3,7 @@
 import { asc, eq } from "drizzle-orm";
 
 import { bazaDanych, inicjalizujBazeDanych } from "../../db/polaczenie";
-import { ksiazkiTagi, tagi } from "../../db/schemat";
+import { fanfikiTagi, ksiazkiTagi, tagi } from "../../db/schemat";
 import ZarzadzanieSlownikiem, {
   type ElementSlownika,
 } from "./ZarzadzanieSlownikiem";
@@ -21,13 +21,19 @@ async function dodajTag(nazwa: string): Promise<void> {
 }
 
 async function usunTag({ id }: ElementSlownika): Promise<void> {
-  const przypisania = await bazaDanych
-    .select({ ksiazkaId: ksiazkiTagi.ksiazkaId })
-    .from(ksiazkiTagi)
-    .where(eq(ksiazkiTagi.tagId, id));
+  const [przypisaniaKsiazek, przypisaniaFanfikow] = await Promise.all([
+    bazaDanych
+      .select({ ksiazkaId: ksiazkiTagi.ksiazkaId })
+      .from(ksiazkiTagi)
+      .where(eq(ksiazkiTagi.tagId, id)),
+    bazaDanych
+      .select({ fanfikId: fanfikiTagi.fanfikId })
+      .from(fanfikiTagi)
+      .where(eq(fanfikiTagi.tagId, id)),
+  ]);
 
-  if (przypisania.length > 0) {
-    throw new Error("Nie można usunąć tagu przypisanego do książek.");
+  if (przypisaniaKsiazek.length > 0 || przypisaniaFanfikow.length > 0) {
+    throw new Error("Nie można usunąć tagu przypisanego do książek lub fanfików.");
   }
 
   await bazaDanych.delete(tagi).where(eq(tagi.id, id));
