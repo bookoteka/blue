@@ -84,7 +84,7 @@ export default function KartaKsiazki({
           />
           <Pole
             label="Ocena"
-            wartosc={ksiazka.ocena === null ? null : `${ksiazka.ocena}/6 ⭐`}
+            wartosc={ksiazka.ocena === null ? null : `${ksiazka.ocena}/10 ⭐`}
           />
           <Pole label="Język" wartosc={ksiazka.jezyk} />
         </section>

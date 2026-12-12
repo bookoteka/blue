@@ -214,7 +214,7 @@ export default function WidokKsiazki() {
             label="Seria"
             wartosc={ksiazka.jednotomowka ? "───────────────────" : ksiazka.seria}
           />
-          <Pole label="Ocena" wartosc={ksiazka.ocena === null ? null : `${ksiazka.ocena}/6 ⭐`} />
+          <Pole label="Ocena" wartosc={ksiazka.ocena === null ? null : `${ksiazka.ocena}/10 ⭐`} />
           <Pole label="Język" wartosc={ksiazka.jezyk} />
         </div>
 

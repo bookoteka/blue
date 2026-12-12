@@ -209,9 +209,9 @@ export default function Dodaj() {
               <option disabled value="">
                 Wybierz ocenę
               </option>
-              {[1, 2, 3, 4, 5, 6].map((ocena) => (
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((ocena) => (
                 <option key={ocena} value={ocena}>
-                  {ocena}/6 ⭐
+                  {ocena}/10 ⭐
                 </option>
               ))}
             </select>

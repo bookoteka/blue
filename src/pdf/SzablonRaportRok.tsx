@@ -48,11 +48,26 @@ export default function SzablonRaportRok({ dane }: SzablonRaportRokProps) {
       </section>
 
       <section className="mb-5 grid grid-cols-2 gap-4">
+        <SekcjaTagow tagi={dane.listaTagow} />
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <h2 className="mb-2 border-b border-slate-200 pb-1 text-xs font-semibold uppercase tracking-wider text-slate-600">
+            Oceny
+          </h2>
+          <div className="space-y-1.5 text-xs">
+            {([10, 9, 8, 7, 6, 5, 4, 3, 2, 1] as const).map((ocena) => (
+              <WierszStatystyki
+                key={ocena}
+                nazwa={`${ocena}/10 ⭐️`}
+                liczba={dane.oceny[ocena]}
+              />
+            ))}
+          </div>
+        </div>
+        <div className="col-span-2 rounded-xl border border-slate-200 bg-slate-50 p-4">
           <h2 className="mb-2 border-b border-slate-200 pb-1 text-xs font-semibold uppercase tracking-wider text-slate-600">
             Formaty
           </h2>
-          <div className="space-y-1.5 text-xs">
+          <div className="grid grid-cols-2 gap-x-8 gap-y-1.5 text-xs">
             <WierszStatystyki nazwa="Papierowa" liczba={dane.formaty.papier} />
             <WierszStatystyki nazwa="E-book" liczba={dane.formaty.ebook} />
             <WierszStatystyki
@@ -65,21 +80,6 @@ export default function SzablonRaportRok({ dane }: SzablonRaportRokProps) {
             />
           </div>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-          <h2 className="mb-2 border-b border-slate-200 pb-1 text-xs font-semibold uppercase tracking-wider text-slate-600">
-            Oceny
-          </h2>
-          <div className="space-y-1.5 text-xs">
-            {([6, 5, 4, 3, 2, 1] as const).map((ocena) => (
-              <WierszStatystyki
-                key={ocena}
-                nazwa={`${ocena}/6 ⭐️`}
-                liczba={dane.oceny[ocena]}
-              />
-            ))}
-          </div>
-        </div>
-        <SekcjaTagow tagi={dane.listaTagow} />
       </section>
 
       <SekcjaGatunkow gatunki={dane.gatunki} />

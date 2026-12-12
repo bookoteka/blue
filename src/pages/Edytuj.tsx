@@ -272,7 +272,7 @@ export default function Edytuj() {
             <label htmlFor="ocena">Ocena:</label>
             <select className={`${klasyPola} cursor-pointer bg-white`} defaultValue={ksiazka.ocena?.toString() ?? ""} id="ocena" name="ocena" required>
               <option disabled value="">Wybierz ocenę</option>
-              {[1, 2, 3, 4, 5, 6].map((ocena) => <option key={ocena} value={ocena}>{ocena}/6 ⭐</option>)}
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((ocena) => <option key={ocena} value={ocena}>{ocena}/10 ⭐</option>)}
             </select>
           </div>
 

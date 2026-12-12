@@ -1,5 +1,5 @@
 export type FormatKsiazki = "papier" | "ebook" | "audiobook" | "synchrobook";
-export type OcenaKsiazki = 1 | 2 | 3 | 4 | 5 | 6;
+export type OcenaKsiazki = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 
 export interface StatystykiGatunku {
   gatunek: string;

@@ -75,7 +75,7 @@ function jestOcena(ocena: number | null): ocena is OcenaKsiazki {
     ocena !== null &&
     Number.isInteger(ocena) &&
     ocena >= 1 &&
-    ocena <= 6
+    ocena <= 10
   );
 }
 
@@ -149,6 +149,10 @@ function przygotujRaportWspolny(
     4: 0,
     5: 0,
     6: 0,
+    7: 0,
+    8: 0,
+    9: 0,
+    10: 0,
   };
   const zliczenieGatunkow = new Map<string, number>();
   const zliczenieTagow = new Map<string, number>();
@@ -178,7 +182,7 @@ function przygotujRaportWspolny(
       autor: ksiazka.autor ?? "—",
       seria: ksiazka.seria || undefined,
       format: ksiazka.format ?? "—",
-      ocena: jestOcena(ksiazka.ocena) ? `${ksiazka.ocena}/6 ⭐️` : "—",
+      ocena: jestOcena(ksiazka.ocena) ? `${ksiazka.ocena}/10 ⭐️` : "—",
       gatunki: ksiazka.gatunki.join(", ") || "—",
       tagi: ksiazka.tagi,
       strony: ksiazka.strony ?? 0,

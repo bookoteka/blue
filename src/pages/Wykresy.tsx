@@ -252,7 +252,7 @@ function WykresSlupkowyPionowy({
               minHeight: "0.5rem",
             }}
           />
-          <span className="text-sm font-bold text-primary-700">{nazwa}/6⭐️</span>
+          <span className="text-sm font-bold text-primary-700">{nazwa}/10⭐️</span>
         </div>
       ))}
     </div>
