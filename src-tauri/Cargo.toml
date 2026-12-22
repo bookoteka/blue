@@ -2,7 +2,7 @@
 name = "bookotekablue"
 version = "1.0.0"
 description = "bookoteka w wersji rozszerzonej"
-authors = ["you"]
+authors = ["BookotekaApps", "Karl Evans"]
 edition = "2024"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
