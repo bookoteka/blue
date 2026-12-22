@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet } from "react-router-dom";
 
 const podstronyUstawien = [
   { sciezka: "/ustawienia", nazwa: "O aplikacji", dokladna: true },
+  { sciezka: "/ustawienia/baza-danych", nazwa: "Baza danych", dokladna: false },
   { sciezka: "/ustawienia/gatunki", nazwa: "Gatunki", dokladna: false },
   { sciezka: "/ustawienia/tagi", nazwa: "Tagi", dokladna: false },
   { sciezka: "/ustawienia/fanfiki", nazwa: "Fanfiki", dokladna: false },

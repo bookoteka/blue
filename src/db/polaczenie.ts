@@ -36,3 +36,16 @@ export async function inicjalizujBazeDanych(): Promise<void> {
   const baza = await pobierzPolaczenieSqlite();
   await przeprowadzMigracje(baza);
 }
+
+export async function zamknijBazeDanych(): Promise<void> {
+  if (!polaczenieSqlite) {
+    return;
+  }
+
+  const zamknieto = await polaczenieSqlite.close(sciezkaBazyDanych);
+  if (!zamknieto) {
+    throw new Error("Nie udało się zamknąć połączenia z bazą danych.");
+  }
+
+  polaczenieSqlite = undefined;
+}

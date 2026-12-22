@@ -9,6 +9,7 @@ import Edytuj from "./pages/Edytuj";
 import Wykresy from "./pages/Wykresy";
 import Ustawienia from "./pages/Ustawienia";
   import Oaplikacji from "./pages/Ustawienia/Oaplikacji";
+  import BazaDanych from "./pages/Ustawienia/BazaDanych";
   import Gatunki from "./pages/Ustawienia/Gatunki";
   import Tagi from "./pages/Ustawienia/Tagi";
   import Jezyki from "./pages/Ustawienia/Jezyki";
@@ -37,6 +38,7 @@ export default function App() {
           <Route path="/dodaj" element={<Dodaj/>} />
           <Route path="/ustawienia" element={<Ustawienia />}>
             <Route index element={<Oaplikacji />} />
+            <Route path="baza-danych" element={<BazaDanych />} />
             <Route path="gatunki" element={<Gatunki />} />
             <Route path="tagi" element={<Tagi />} />
             <Route path="fanfiki" element={<UstawieniaAO3 />} />
