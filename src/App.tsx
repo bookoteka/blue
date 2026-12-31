@@ -24,6 +24,7 @@ import WidokFanfika from "./pages/ao3/WidokFanfika";
 
 import { odczytajUstawieniaAO3 } from "./scripts/ao3";
 import { zastosujZapisanyKolor } from "./scripts/kolory";
+import ToastWersji from "./components/Toast";
 
 export default function App() {
   useLayoutEffect(() => {
@@ -33,6 +34,7 @@ export default function App() {
   return (
     <MemoryRouter initialEntries={["/"]}>
       <div className="min-h-screen bg-slate-100 text-slate-900">
+        <ToastWersji />
         <Routes>
           <Route path="/" element={<Glowna/>} />
           <Route path="/dodaj" element={<Dodaj/>} />

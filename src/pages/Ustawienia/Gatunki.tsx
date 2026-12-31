@@ -13,7 +13,7 @@ async function zaladujGatunki(): Promise<ElementSlownika[]> {
   return bazaDanych
     .select({ id: gatunki.id, nazwa: gatunki.nazwa })
     .from(gatunki)
-    .orderBy(asc(gatunki.nazwa));
+    .orderBy(asc(gatunki.id));
 }
 
 async function dodajGatunek(nazwa: string): Promise<void> {

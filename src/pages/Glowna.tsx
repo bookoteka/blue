@@ -87,9 +87,7 @@ export default function Glowna() {
     0,
   );
   const ksiazkiPosortowaneWedlugRoku = [...ksiazkiZBazy].sort((a, b) => {
-    const rokA = a.przeczytano.slice(0, 4);
-    const rokB = b.przeczytano.slice(0, 4);
-    return rokB.localeCompare(rokA) || b.id - a.id;
+    return b.przeczytano.localeCompare(a.przeczytano) || b.id - a.id;
   });
 
   return (

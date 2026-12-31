@@ -1,0 +1,1 @@
+export const wersja: string = "v1.0.1";

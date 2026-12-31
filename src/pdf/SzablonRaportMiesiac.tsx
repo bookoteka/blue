@@ -26,7 +26,7 @@ export default function SzablonRaportMiesiac({
             Raport aktywności czytelniczej
           </p>
         </div>
-        <div className="text-right text-xs text-slate-400">Bookoteka</div>
+        <div className="text-right text-xs text-slate-400">BookotekaBlue</div>
       </header>
 
       <PasekWyzwania wyzwanie={dane.wyzwanie} />

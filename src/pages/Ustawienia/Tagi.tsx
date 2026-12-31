@@ -13,7 +13,7 @@ async function zaladujTagi(): Promise<ElementSlownika[]> {
   return bazaDanych
     .select({ id: tagi.id, nazwa: tagi.nazwa })
     .from(tagi)
-    .orderBy(asc(tagi.nazwa));
+    .orderBy(asc(tagi.id));
 }
 
 async function dodajTag(nazwa: string): Promise<void> {
